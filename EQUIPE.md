@@ -8,7 +8,7 @@
 |---|---|---|
 | @yodacly | API | Yelda Celayir |
 | @LOGIN_WORKER | Worker | <nom prénom> |
-| @LOGIN_INFRA | Plateforme | <nom prénom> |
+| @electra04 | Plateforme | Electra ADE |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 
 <!--
