@@ -1,6 +1,6 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : ULTRA
 
 **Dépôt** : https://github.com/<owner>/<repo>
 
@@ -9,7 +9,7 @@
 | @yodacly | API | Yelda Celayir |
 | @muadhbenbella-gif | Worker | Muadh Ben Bella |
 | @electra04 | Plateforme | Electra ADE |
-| @LOGIN_OPS | CI & Ops | <nom prénom> |
+| @mohadiaaa | CI | @LOGIN_OPS | CI & Ops | <nom prénom> | Ops | DIABY Mohamed |
 
 <!--
 Règles :
