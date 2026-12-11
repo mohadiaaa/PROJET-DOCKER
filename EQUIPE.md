@@ -2,14 +2,14 @@
 
 **Nom de l'équipe** : ULTRA
 
-**Dépôt** : https://github.com/<owner>/<repo>
+**Dépôt** : https://github.com/mohadiaaa/PROJET-DOCKER
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @yodacly | API | Yelda Celayir |
 | @muadhbenbella-gif | Worker | Muadh Ben Bella |
 | @electra04 | Plateforme | Electra ADE |
-| @mohadiaaa | CI | @LOGIN_OPS | CI & Ops | <nom prénom> | Ops | DIABY Mohamed |
+| @mohadiaaa | CI & Ops | DIABY Mohamed |
 
 <!--
 Règles :
