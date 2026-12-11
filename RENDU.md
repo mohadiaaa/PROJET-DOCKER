@@ -84,7 +84,13 @@
 
 **E1.** Décrivez le rolling update de l'API (version affichée par `/healthz` avant/après) et le rollback sur l'image cassée : commandes, durée, y a-t-il eu une coupure ?
 
-> …
+> **Rolling update** (21:50:10 → 21:51:19 UTC, build + push compris) :
+> `docker service update --image localhost:5000/pipeline-api:1.1.0 pipeline_api` → « 2 out of 2 tasks, converged ».
+> `/healthz` est passé de `"version":"1.0.0"` à `"version":"1.1.0"`, replicas remplacés un par un
+> (`parallelism: 1`, `order: start-first`). Aucune erreur dans la boucle `curl` (toutes les 0,5 s) : pas de coupure.
+> **Rollback** : image `pipeline-api:broken` (`CMD ["false"]`) → les nouvelles tâches échouent → `failure_action: rollback`.
+> `docker service inspect pipeline_api` : `rollback_completed localhost:5000/pipeline-api:1.1.0`,
+> retour automatique à 1.1.0 sans erreur côté client.
 
 **E2.** Quelle modification du contrat (`docs/CONTRAT.md`) avez-vous dû négocier entre rôles ? Lien vers l'issue ou la PR.
 
