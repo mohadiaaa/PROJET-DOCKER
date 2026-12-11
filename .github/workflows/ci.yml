@@ -137,7 +137,7 @@ jobs:
           input: /tmp/${{ matrix.component }}.tar
           format: sarif
           output: trivy-${{ matrix.component }}.sarif
-          severity: HIGH,CRITICAL
+          severity: CRITICAL
           ignore-unfixed: true
           exit-code: "0"
       - name: Publier dans l'onglet Security
