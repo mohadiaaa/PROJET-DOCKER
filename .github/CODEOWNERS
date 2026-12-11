@@ -8,7 +8,7 @@
 /api/                    @yodacly
 
 # Rôle 2 — Worker
-/worker/                 @LOGIN_WORKER
+/worker/                 @muadhbenbella-gif
 
 # Rôle 3 — Plateforme
 /infra/                  @electra04
@@ -20,6 +20,6 @@
 /observability/          @LOGIN_OPS
 
 # Fichiers communs : toute l'équipe
-/docs/                   @yodacly @LOGIN_WORKER @electra04 @LOGIN_OPS
-/tests/                  @yodacly @LOGIN_WORKER @electra04 @LOGIN_OPS
-/RENDU.md                @yodacly @LOGIN_WORKER @electra04 @LOGIN_OPS
+/docs/                   @yodacly @muadhbenbella-gif @electra04 @LOGIN_OPS
+/tests/                  @yodacly @muadhbenbella-gif @electra04 @LOGIN_OPS
+/RENDU.md                @yodacly @muadhbenbella-gif @electra04 @LOGIN_OPS
