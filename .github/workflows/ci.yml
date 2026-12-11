@@ -172,3 +172,42 @@ jobs:
             exit 0
           fi
           for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done
+
+  e2e:
+    needs: scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Démarrage de la stack
+        run: docker compose up -d --build --wait
+      - name: Test de bout en bout
+        run: bash tests/e2e.sh
+      - name: Logs en cas d'échec
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Arrêt
+        if: always()
+        run: docker compose down -v
+
+  push:
+    needs: e2e
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        component: [api, worker]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build et push vers GHCR
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.component }}
+          docker build -t "$IMAGE:sha-${GITHUB_SHA::7}" -t "$IMAGE:latest" ${{ matrix.component }}
+          docker push --all-tags "$IMAGE"
