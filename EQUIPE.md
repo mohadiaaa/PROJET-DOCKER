@@ -7,7 +7,7 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @yodacly | API | Yelda Celayir |
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @muadhbenbella-gif | Worker | Muadh Ben Bella |
 | @electra04 | Plateforme | Electra ADE |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 
