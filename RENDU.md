@@ -8,23 +8,37 @@
 
 ---
 
-## 1. Rôle API — @…
+## 1. Rôle API — @yodacly
 
 **Q1.** Pourquoi `POST /upload` renvoie-t-il `202 Accepted` et pas `200 OK` ? Que doit faire le client ensuite ?
 
-> …
+> Le traitement est asynchrone : l'API dépose le fichier, crée l'item `PENDING` et publie le job,
+> mais le worker n'a pas encore calculé le résultat. `202 Accepted` signifie « demande acceptée,
+> traitement en cours ». Le client garde le `job_id` renvoyé et interroge `GET /status/<job_id>`
+> jusqu'à obtenir `DONE` (avec lines/words/bytes/sha256) ou `FAILED` (avec `error`).
 
 **Q2.** Dans quel ordre l'API écrit-elle dans S3, DynamoDB et SQS ? Que se passerait-il si on envoyait le message SQS **avant** d'écrire `PENDING` ?
 
-> …
+> Ordre : S3 (`put_object`) → DynamoDB (`put_item` `PENDING`) → SQS (`send_message`).
+> Si le message partait avant l'item `PENDING`, le worker pourrait finir et écrire `DONE` avant que
+> l'API n'écrive `PENDING` : le `put_item` de l'API écraserait alors `DONE`, et le job resterait
+> `PENDING` pour toujours. Le client pourrait aussi recevoir un 404 sur `/status` pour un job réel.
 
 **Q3.** Comment l'API obtient-elle ses identifiants AWS en compose, puis en Swarm ? Pourquoi garder un « repli » sur les variables d'environnement ?
 
-> …
+> `read_secret()` lit d'abord le fichier `/run/secrets/aws_access_key_id` (Docker secret, en Swarm),
+> sinon la variable d'environnement `AWS_ACCESS_KEY_ID` (en compose : `x-aws-env` de compose.yml).
+> Le repli permet d'utiliser la même image partout : en compose et en CI (pas de secrets hors Swarm),
+> et dans les tests unitaires (moto), sans changer le code.
 
 **Q4.** Comparez `docker history` de votre image avant / après le multi-stage. Qu'est-ce qui a disparu de l'image finale, et pourquoi la taille ne baisse-t-elle pas autant qu'espéré ?
 
-> …
+> `docker image ls` : 1,75 Go (463 Mo compressés) avant → 264 Mo (68,7 Mo compressés) après.
+> Disparus de l'image finale : le stage `builder`, les outils de build et le cache pip (`--no-cache-dir`) ;
+> il ne reste que le venv `/opt/venv` et `app.py`, et l'image tourne en `USER 10001`.
+> Mais le gros du gain vient du passage de l'image `python` complète à `python:3.12-slim`. Le multi-stage seul
+> gagne peu : la couche des dépendances passe de 79,2 Mo (`pip install`) à 61,1 Mo (venv copié), car
+> boto3/botocore, Flask et gunicorn restent nécessaires à l'exécution.
 
 ## 2. Rôle Worker — @…
 
