@@ -40,23 +40,35 @@
 > gagne peu : la couche des dépendances passe de 79,2 Mo (`pip install`) à 61,1 Mo (venv copié), car
 > boto3/botocore, Flask et gunicorn restent nécessaires à l'exécution.
 
-## 2. Rôle Worker — @…
+## 2. Rôle Worker — @muadhbenbella-gif
 
 **Q1.** Que se passe-t-il si le worker plante **entre** `receive_message` et `delete_message` ? Le fichier est-il perdu ? Peut-il être traité deux fois ?
 
-> …
+> Le message n'est pas supprimé : après le visibility timeout, SQS le rend de nouveau visible
+> et un worker le reprend. Le fichier n'est pas perdu (il reste dans S3).
+> Oui, il peut être traité deux fois (SQS garantit « au moins une fois »). Ce n'est pas grave ici :
+> le traitement est idempotent (`update_item SET` réécrit les mêmes valeurs). Après 3 réceptions, il part en DLQ.
 
 **Q2.** Quelle différence faites-vous entre une erreur « définitive » (→ `FAILED`) et une erreur « passagère » (→ retry puis DLQ) ? Donnez un exemple de chaque.
 
-> …
+> Définitive : le job ne réussira jamais, inutile de réessayer. Ex. : fichier absent de S3
+> (`NoSuchKey`) → `PermanentError` → item `FAILED` avec `error`, puis message supprimé.
+> Passagère : le problème peut disparaître. Ex. : Floci indisponible ou timeout réseau →
+> `change_message_visibility(0)` → nouvel essai ; après 3 réceptions (`maxReceiveCount=3`), le message va dans `jobs-dlq`.
 
 **Q3.** Pourquoi un long polling (`WaitTimeSeconds=10`) plutôt qu'une boucle `receive_message` + `sleep(1)` ?
 
-> …
+> Avec `WaitTimeSeconds=10`, SQS garde la requête ouverte jusqu'à 10 s et répond dès qu'un message
+> arrive : pas de latence ajoutée et beaucoup moins de requêtes vides.
+> Avec `receive_message` + `sleep(1)`, on fait une requête par seconde même quand la file est vide
+> (coût et charge sur AWS) et on ajoute jusqu'à 1 s de latence à chaque job.
 
 **Q4.** Avec 2 replicas du worker en Swarm, comment SQS évite-t-il qu'un même message soit traité par les deux en même temps ? Montrez-le avec une requête PromQL.
 
-> …
+> Quand un worker reçoit un message, SQS le rend invisible aux autres consommateurs (visibility timeout)
+> jusqu'à sa suppression : l'autre replica ne peut pas le recevoir en même temps.
+> Preuve en Swarm sous `load.sh` : `sum by (instance) (jobs_processed_total)` donnait 197 pour
+> `10.0.2.6:9100` et 204 pour `10.0.2.7:9100` : les deux replicas se partagent les jobs, chacun compté une seule fois.
 
 ## 3. Rôle Plateforme — @…
 
