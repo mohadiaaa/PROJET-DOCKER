@@ -16,10 +16,10 @@
 /stack.yml               @electra04
 
 # Rôle 4 — CI & Ops
-/.github/workflows/      @LOGIN_OPS
-/observability/          @LOGIN_OPS
+/.github/workflows/      @mohadiaaa
+/observability/          @mohadiaaa
 
 # Fichiers communs : toute l'équipe
-/docs/                   @yodacly @muadhbenbella-gif @electra04 @LOGIN_OPS
-/tests/                  @yodacly @muadhbenbella-gif @electra04 @LOGIN_OPS
-/RENDU.md                @yodacly @muadhbenbella-gif @electra04 @LOGIN_OPS
+/docs/                   @yodacly @muadhbenbella-gif @electra04 @mohadiaaa
+/tests/                  @yodacly @muadhbenbella-gif @electra04 @mohadiaaa
+/RENDU.md                @yodacly @muadhbenbella-gif @electra04 @mohadiaaa
