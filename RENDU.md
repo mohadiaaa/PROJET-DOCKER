@@ -99,23 +99,34 @@
 > déclarent, et stocké chiffré dans le Raft du Swarm. Une variable d'environnement, elle, apparaît dans
 > `docker inspect`, dans `/proc/<pid>/environ`, parfois dans les logs, et elle est héritée par tous les processus enfants.
 
-## 4. Rôle CI & Ops — @…
+## 4. Rôle CI & Ops — @mohadiaaa
 
 **Q1.** Pourquoi scanner l'image **avant** de la pousser sur GHCR, et pas après ?
 
-> …
+> Une image poussée sur GHCR est publiée : elle peut être téléchargée et déployée (`latest`) avant
+> qu'on découvre la faille. En scannant le tarball dans la CI (job `scan`) avant `push`, une image avec une
+> vulnérabilité CRITICAL corrigeable n'est jamais publiée : `push` dépend de `e2e`, qui dépend de `scan`.
 
 **Q2.** Pourquoi la protection de `main` exige-t-elle le job `ci-ok` plutôt que directement `e2e` ? (Indice : que vaut un job *sauté* pour GitHub ?)
 
-> …
+> Un job sauté (`skipped`, par exemple parce qu'un job dont il dépend a échoué) compte comme réussi pour
+> la protection de branche : exiger `e2e` directement laisserait passer une PR dont le lint ou le build a échoué.
+> `ci-ok` tourne toujours (`if: always()`) et vérifie explicitement le résultat de chaque job ; c'est aussi
+> un nom unique et stable, alors que les jobs en matrice ont des noms qui changent (`build (api)`…).
 
 **Q3.** Pourquoi Prometheus utilise-t-il `tasks.api` en Swarm et pas `api` ?
 
-> …
+> En Swarm, le nom `api` pointe vers une IP virtuelle (VIP) qui répartit les requêtes : Prometheus
+> tomberait à chaque scrape sur un replica au hasard et ne verrait qu'une seule cible.
+> `tasks.api` renvoie une IP par tâche (DNS round robin) : `dns_sd_configs` crée une cible par replica,
+> d'où deux cibles `api` et deux cibles `worker` dans `/targets`.
 
 **Q4.** Collez une capture (ou la requête PromQL) du panel Grafana le plus utile pendant `./scripts/load.sh`, et expliquez ce qu'il montre.
 
-> …
+> Requête : `sum by (instance) (rate(jobs_processed_total[1m]))` (vue dans Prometheus → Graph pendant
+> `./scripts/load.sh` en Swarm). On voit deux courbes, une par replica du worker (`10.0.2.6:9100` et
+> `10.0.2.7:9100`), qui montent ensemble à chaque charge : les jobs sont répartis à parts presque égales.
+> (Dans Grafana, les requêtes passaient en interne mais le relais des ports du Codespace renvoyait une erreur 400.)
 
 ## 5. Questions d'équipe
 
