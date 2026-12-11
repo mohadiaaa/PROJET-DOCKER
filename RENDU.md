@@ -70,23 +70,34 @@
 > Preuve en Swarm sous `load.sh` : `sum by (instance) (jobs_processed_total)` donnait 197 pour
 > `10.0.2.6:9100` et 204 pour `10.0.2.7:9100` : les deux replicas se partagent les jobs, chacun compté une seule fois.
 
-## 3. Rôle Plateforme — @…
+## 3. Rôle Plateforme — @electra04
 
 **Q1.** Pourquoi le worker n'est-il **pas** sur le réseau `front` ? Quel risque concret cela évite-t-il ?
 
-> …
+> Le worker n'a besoin que de Floci (S3, SQS, DynamoDB), qui est sur `back` ; il ne reçoit aucune
+> requête des clients. Hors de `front`, il n'est joignable ni depuis l'extérieur ni depuis Grafana.
+> Risque évité : exposer une surface d'attaque inutile (port 9100, accès indirect aux identifiants AWS
+> et aux données) ; si un service du réseau `front` est compromis, il ne peut pas atteindre le worker.
 
 **Q2.** Named volume ou bind mount : lequel avez-vous utilisé pour quoi, et pourquoi ?
 
-> …
+> Named volumes (`floci-data`, `prometheus-data`, `grafana-data`) pour les données à conserver :
+> gérés par Docker, sans chemin ni droits liés à la machine, ils survivent à `docker compose down`.
+> Bind mounts en lecture seule (`:ro`) pour la configuration versionnée (`infra/init`, `prometheus.yml`,
+> provisioning Grafana) : une modification dans le dépôt est vue immédiatement. En Swarm, ces fichiers passent par `configs:`.
 
 **Q3.** Pourquoi `docker stack deploy` a-t-il besoin d'une registry, alors que `docker compose` non ?
 
-> …
+> `docker stack deploy` ignore `build:` : chaque nœud du Swarm doit télécharger l'image par son nom.
+> Il faut donc une registry accessible par tous les nœuds (ici `localhost:5000`, remplie par `swarm-up.sh`).
+> `docker compose` construit l'image localement sur la seule machine qui l'exécute : pas besoin de registry.
 
 **Q4.** Les Docker secrets n'existent qu'en mode Swarm. Où se trouve le secret dans le conteneur, et en quoi est-ce mieux qu'une variable d'environnement ?
 
-> …
+> Le secret est monté dans `/run/secrets/<nom>` (vérifié : `ls -l /run/secrets` montre `aws_access_key_id`
+> et `aws_secret_access_key`, en lecture seule). C'est un tmpfs en mémoire, donné seulement aux services qui le
+> déclarent, et stocké chiffré dans le Raft du Swarm. Une variable d'environnement, elle, apparaît dans
+> `docker inspect`, dans `/proc/<pid>/environ`, parfois dans les logs, et elle est héritée par tous les processus enfants.
 
 ## 4. Rôle CI & Ops — @…
 
