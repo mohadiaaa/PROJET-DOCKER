@@ -407,3 +407,41 @@ L'enseignant va **injecter une panne** dans votre dépôt ou votre « production
 ## 🧯 Dépannage
 
 Voir [`docs/DEPANNAGE.md`](docs/DEPANNAGE.md) : Codespaces, ports, Floci, Swarm, CI.
+
+---
+
+## 🚀 Notre déploiement — équipe ULTRA
+
+| Rôle | Membre |
+|---|---|
+| API | @yodacly |
+| Worker | @muadhbenbella-gif |
+| Plateforme | @electra04 |
+| CI & Ops | @mohadiaaa |
+
+**Dépôt** : https://github.com/mohadiaaa/PROJET-DOCKER · **Images** : `ghcr.io/mohadiaaa/projet-docker/api` et `/worker`
+(tags `latest`, `sha-xxxxxxx`, `1.1.0`).
+
+### Lancer en développement
+~~~bash
+docker compose up -d --build --wait
+bash tests/e2e.sh                     # upload → DONE → lines/words/bytes/sha256
+./scripts/check.sh all
+~~~
+API : http://localhost:8000 · Prometheus : http://localhost:9090 · Grafana : http://localhost:3000 (admin/admin)
+
+### Déployer en Swarm
+~~~bash
+./scripts/swarm-up.sh                 # registry localhost:5000, secrets, docker stack deploy
+docker stack services pipeline        # api 2/2, worker 2/2
+./scripts/swarm-down.sh
+~~~
+
+### CI
+`lint` → `unit-tests` → `build` → `scan` (Trivy bloquant CRITICAL) → `e2e` → `push` (GHCR, `main` et tags `v*`).
+Le job `ci-ok` et `hygiene` sont obligatoires pour merger sur `main`.
+
+### Limites connues
+- En Codespace, Grafana renvoie une erreur 400 dans le navigateur (relais des ports) ; les requêtes fonctionnent
+  en interne, la démo de charge a été faite dans Prometheus.
+- Swarm sur un seul nœud : registry `localhost:5000` et volumes locaux (voir RENDU.md, E4).
