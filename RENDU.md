@@ -4,7 +4,7 @@
 > membre**. Réponses courtes et précises : 3 à 6 lignes, avec une commande ou un extrait de
 > code quand c'est utile. Le post-mortem est rédigé ensemble.
 
-**Équipe** : … · **Dépôt** : … · **Release** : `v1.0.0`
+**Équipe** : ULTRA · **Dépôt** : https://github.com/mohadiaaa/PROJET-DOCKER · **Release** : `v1.0.0`
 
 ---
 
@@ -142,15 +142,25 @@
 
 **E2.** Quelle modification du contrat (`docs/CONTRAT.md`) avez-vous dû négocier entre rôles ? Lien vers l'issue ou la PR.
 
-> …
+> Le contrat v1 (`docs/CONTRAT.md`) devait être validé par les 4 rôles avant le merge : chacun cochait sa case
+> dans la ligne « Validé par ». Pendant la PR, un force-push a écrasé la coche Worker déjà posée, et le check
+> `hygiene` a bloqué le merge. Muadh (Worker) a rétabli la ligne complète, puis chaque rôle a re-validé.
+> Leçon : ne pas faire de force-push sur une branche partagée. PR : https://github.com/mohadiaaa/PROJET-DOCKER/pull/7 (issue #6).
 
 **E3.** Quelle review vous a fait trouver un vrai problème ? Lien vers le commentaire.
 
-> …
+> Séquence 0 : la PR de Muadh l'ajoutait avec le rôle Plateforme, déjà attribué à Electra dans sa propre PR.
+> La relecture a repéré le conflit (deux membres sur le même rôle, et donc aucun sur Worker) : Muadh a refait
+> sa PR à partir de `main` à jour, avec le rôle Worker, puis elle a été approuvée et mergée.
+> PR : https://github.com/mohadiaaa/PROJET-DOCKER/pull/4
 
 **E4.** Si vous deviez passer de 1 à 3 nœuds Swarm, que faudrait-il changer (registry, volumes, Floci…) ?
 
-> …
+> Registry : `localhost:5000` n'est joignable que depuis le manager ; il faut une registry accessible par
+> tous les nœuds (GHCR, ou registry avec TLS). Volumes : les named volumes sont locaux à un nœud ; il faut
+> épingler Floci, Prometheus et Grafana sur un nœud (`placement.constraints`) ou utiliser un stockage partagé (NFS).
+> Floci reste à 1 replica (avec état). Il faut 3 managers pour garder le quorum Raft si un nœud tombe ;
+> secrets, configs et réseaux overlay fonctionnent déjà sur plusieurs nœuds.
 
 ## 6. Post-mortem d'incident (séquence 4)
 
